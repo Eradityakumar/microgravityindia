@@ -306,164 +306,169 @@ export const getPublicPlatformData = createServerFn({ method: "GET" }).handler(
       return defaultPlatformData;
     }
 
-    const { getAdminDb } = await import("./server-guards.server");
-    const db = await getAdminDb();
+    try {
+      const { getAdminDb } = await import("./server-guards.server");
+      const db = await getAdminDb();
 
-    const [
-      settingsRes,
-      partnersRes,
-      speakersRes,
-      sessionsRes,
-      ticketsRes,
-      exPkgRes,
-      exBoothsRes,
-      tiersRes,
-      sponsorsRes,
-    ] = await Promise.all([
-      db
-        .from("gmf_event_settings")
-        .select(
-          "event_name,short_name,theme,proposed_dates,dates_confirmed,start_iso,end_iso,venue_name,venue_city,venue_confirmed,duration_days,focus_areas,abstract_portal_enabled,abstract_deadline",
-        )
-        .eq("id", true)
-        .maybeSingle(),
-      db
-        .from("gmf_partners")
-        .select("id,name,slug,logo_url,description,category,website_url,display_order")
-        .eq("published", true)
-        .eq("confirmation_status", "confirmed")
-        .order("display_order"),
-      db
-        .from("gmf_speakers")
-        .select(
-          "id,full_name,designation,organization,country,bio,photo_url,session_title,session_details,category,display_order",
-        )
-        .eq("published", true)
-        .eq("confirmation_status", "confirmed")
-        .order("display_order"),
-      db
-        .from("gmf_programme_sessions")
-        .select(
-          "id,day,session_date,start_time,end_time,title,category,description,room,speaker_summary,display_order",
-        )
-        .eq("published", true)
-        .order("day")
-        .order("display_order"),
-      db
-        .from("gmf_ticket_categories")
-        .select("code,name,price_minor,duration_label,benefits,description,sort_order")
-        .neq("code", "complimentary")
-        .order("sort_order"),
-      db
-        .from("gmf_exhibition_packages")
-        .select("code,name,dimensions,price_minor,description,sort_order")
-        .eq("active", true)
-        .order("sort_order"),
-      db
-        .from("gmf_exhibition_booths")
-        .select("id,booth_code,package_code,dimensions,status")
-        .eq("floor_plan_published", true)
-        .order("booth_code"),
-      db
-        .from("gmf_sponsorship_tiers")
-        .select("code,name,price_minor,benefits,brochure_url,sort_order")
-        .eq("published", true)
-        .order("sort_order"),
-      db
-        .from("gmf_sponsorship_enquiries")
-        .select("organization,website,interested_tier,confirmed_logo_url")
-        .eq("public_approved", true)
-        .eq("status", "contracted"),
-    ]);
+      const [
+        settingsRes,
+        partnersRes,
+        speakersRes,
+        sessionsRes,
+        ticketsRes,
+        exPkgRes,
+        exBoothsRes,
+        tiersRes,
+        sponsorsRes,
+      ] = await Promise.all([
+        db
+          .from("gmf_event_settings")
+          .select(
+            "event_name,short_name,theme,proposed_dates,dates_confirmed,start_iso,end_iso,venue_name,venue_city,venue_confirmed,duration_days,focus_areas,abstract_portal_enabled,abstract_deadline",
+          )
+          .eq("id", true)
+          .maybeSingle(),
+        db
+          .from("gmf_partners")
+          .select("id,name,slug,logo_url,description,category,website_url,display_order")
+          .eq("published", true)
+          .eq("confirmation_status", "confirmed")
+          .order("display_order"),
+        db
+          .from("gmf_speakers")
+          .select(
+            "id,full_name,designation,organization,country,bio,photo_url,session_title,session_details,category,display_order",
+          )
+          .eq("published", true)
+          .eq("confirmation_status", "confirmed")
+          .order("display_order"),
+        db
+          .from("gmf_programme_sessions")
+          .select(
+            "id,day,session_date,start_time,end_time,title,category,description,room,speaker_summary,display_order",
+          )
+          .eq("published", true)
+          .order("day")
+          .order("display_order"),
+        db
+          .from("gmf_ticket_categories")
+          .select("code,name,price_minor,duration_label,benefits,description,sort_order")
+          .neq("code", "complimentary")
+          .order("sort_order"),
+        db
+          .from("gmf_exhibition_packages")
+          .select("code,name,dimensions,price_minor,description,sort_order")
+          .eq("active", true)
+          .order("sort_order"),
+        db
+          .from("gmf_exhibition_booths")
+          .select("id,booth_code,package_code,dimensions,status")
+          .eq("floor_plan_published", true)
+          .order("booth_code"),
+        db
+          .from("gmf_sponsorship_tiers")
+          .select("code,name,price_minor,benefits,brochure_url,sort_order")
+          .eq("published", true)
+          .order("sort_order"),
+        db
+          .from("gmf_sponsorship_enquiries")
+          .select("organization,website,interested_tier,confirmed_logo_url")
+          .eq("public_approved", true)
+          .eq("status", "contracted"),
+      ]);
 
-    const s = settingsRes.data;
-    const eventSettings: PublicEventSettings = s
-      ? {
-          event_name: s.event_name,
-          short_name: s.short_name,
-          theme: s.theme,
-          proposed_dates: s.proposed_dates,
-          dates_confirmed: s.dates_confirmed,
-          start_iso: s.start_iso,
-          end_iso: s.end_iso,
-          venue_name: s.venue_name,
-          venue_city: s.venue_city,
-          venue_confirmed: s.venue_confirmed,
-          duration_days: s.duration_days,
-          focus_areas: s.focus_areas,
-          abstract_portal_enabled: s.abstract_portal_enabled,
-          abstract_deadline: s.abstract_deadline,
-        }
-      : defaultEventSettingsPublic;
+      const s = settingsRes.data;
+      const eventSettings: PublicEventSettings = s
+        ? {
+            event_name: s.event_name,
+            short_name: s.short_name,
+            theme: s.theme,
+            proposed_dates: s.proposed_dates,
+            dates_confirmed: s.dates_confirmed,
+            start_iso: s.start_iso,
+            end_iso: s.end_iso,
+            venue_name: s.venue_name,
+            venue_city: s.venue_city,
+            venue_confirmed: s.venue_confirmed,
+            duration_days: s.duration_days,
+            focus_areas: s.focus_areas,
+            abstract_portal_enabled: s.abstract_portal_enabled,
+            abstract_deadline: s.abstract_deadline,
+          }
+        : defaultEventSettingsPublic;
 
-    const booths = exBoothsRes.data ?? [];
+      const booths = exBoothsRes.data ?? [];
 
-    const pkgs: PublicExhibitionPackage[] =
-      exPkgRes.data && exPkgRes.data.length > 0
-        ? exPkgRes.data.map((p) => {
-            const fallback = defaultExhibitionPackagesPublic.find((d) => d.code === p.code);
-            return {
-              code: p.code as ExhibitionPackageCode,
-              name: p.name,
-              dimensions: p.dimensions,
-              area_sqm: areaFromDimensions(p.dimensions) || (fallback?.area_sqm ?? 0),
-              price_minor: p.price_minor ?? fallback?.price_minor ?? 0,
-              description: fallback?.description ?? p.description,
-              sort_order: p.sort_order,
-            };
-          })
-        : defaultExhibitionPackagesPublic;
+      const pkgs: PublicExhibitionPackage[] =
+        exPkgRes.data && exPkgRes.data.length > 0
+          ? exPkgRes.data.map((p) => {
+              const fallback = defaultExhibitionPackagesPublic.find((d) => d.code === p.code);
+              return {
+                code: p.code as ExhibitionPackageCode,
+                name: p.name,
+                dimensions: p.dimensions,
+                area_sqm: areaFromDimensions(p.dimensions) || (fallback?.area_sqm ?? 0),
+                price_minor: p.price_minor ?? fallback?.price_minor ?? 0,
+                description: fallback?.description ?? p.description,
+                sort_order: p.sort_order,
+              };
+            })
+          : defaultExhibitionPackagesPublic;
 
-    const ticketCategories: PublicTicketCategory[] =
-      ticketsRes.data && ticketsRes.data.length > 0
-        ? ticketsRes.data.map((t) => {
-            const fallback = defaultTicketCategoriesPublic.find((d) => d.code === t.code);
-            return {
-              code: t.code as PassTierCode,
-              name: t.name,
-              price_minor: t.price_minor ?? fallback?.price_minor ?? 0,
-              duration_label: t.duration_label,
-              benefits: t.benefits,
-              description: t.description,
-              sort_order: t.sort_order,
-            };
-          })
-        : defaultTicketCategoriesPublic;
+      const ticketCategories: PublicTicketCategory[] =
+        ticketsRes.data && ticketsRes.data.length > 0
+          ? ticketsRes.data.map((t) => {
+              const fallback = defaultTicketCategoriesPublic.find((d) => d.code === t.code);
+              return {
+                code: t.code as PassTierCode,
+                name: t.name,
+                price_minor: t.price_minor ?? fallback?.price_minor ?? 0,
+                duration_label: t.duration_label,
+                benefits: t.benefits,
+                description: t.description,
+                sort_order: t.sort_order,
+              };
+            })
+          : defaultTicketCategoriesPublic;
 
-    const sponsorshipTiers: PublicSponsorshipTier[] =
-      tiersRes.data && tiersRes.data.length > 0
-        ? tiersRes.data.map((t) => {
-            const fallback = defaultSponsorshipTiersPublic.find((d) => d.code === t.code);
-            return {
-              code: t.code as SponsorshipTierCode,
-              name: t.name.endsWith("Sponsor")
-                ? t.name.replace(/ Sponsor$/, " Sponsorship")
-                : t.name,
-              price_minor: t.price_minor ?? fallback?.price_minor ?? 0,
-              slot_count: fallback?.slot_count ?? 1,
-              benefits: t.benefits.length > 0 ? t.benefits : (fallback?.benefits ?? []),
-              brochure_url: t.brochure_url,
-              sort_order: t.sort_order,
-            };
-          })
-        : defaultSponsorshipTiersPublic;
+      const sponsorshipTiers: PublicSponsorshipTier[] =
+        tiersRes.data && tiersRes.data.length > 0
+          ? tiersRes.data.map((t) => {
+              const fallback = defaultSponsorshipTiersPublic.find((d) => d.code === t.code);
+              return {
+                code: t.code as SponsorshipTierCode,
+                name: t.name.endsWith("Sponsor")
+                  ? t.name.replace(/ Sponsor$/, " Sponsorship")
+                  : t.name,
+                price_minor: t.price_minor ?? fallback?.price_minor ?? 0,
+                slot_count: fallback?.slot_count ?? 1,
+                benefits: t.benefits.length > 0 ? t.benefits : (fallback?.benefits ?? []),
+                brochure_url: t.brochure_url,
+                sort_order: t.sort_order,
+              };
+            })
+          : defaultSponsorshipTiersPublic;
 
-    return {
-      eventSettings,
-      partners: partnersRes.data ?? [],
-      speakers: speakersRes.data ?? [],
-      sessions: sessionsRes.data ?? [],
-      ticketCategories,
-      exhibitionPackages: pkgs,
-      sponsorshipTiers,
-      confirmedSponsors: sponsorsRes.data ?? [],
-      floorPlanBooths: booths.map(({ id, booth_code, package_code, dimensions, status }) => ({
-        id,
-        booth_code,
-        package_code,
-        dimensions,
-        status,
-      })),
-    };
+      return {
+        eventSettings,
+        partners: partnersRes.data ?? [],
+        speakers: speakersRes.data ?? [],
+        sessions: sessionsRes.data ?? [],
+        ticketCategories,
+        exhibitionPackages: pkgs,
+        sponsorshipTiers,
+        confirmedSponsors: sponsorsRes.data ?? [],
+        floorPlanBooths: booths.map(({ id, booth_code, package_code, dimensions, status }) => ({
+          id,
+          booth_code,
+          package_code,
+          dimensions,
+          status,
+        })),
+      };
+    } catch (err) {
+      console.warn("[getPublicPlatformData] Falling back to defaults:", err);
+      return defaultPlatformData;
+    }
   },
 );

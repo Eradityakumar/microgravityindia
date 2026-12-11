@@ -31,36 +31,55 @@ const COMMERCIAL_DB_MESSAGES = [
   "Ticket issuance is disabled",
 ] as const;
 
+const DEFAULT_PUBLIC_INVENTORY = {
+  capacity_reached: false,
+  activation: {
+    registration_enabled: false,
+    complimentary_enabled: false,
+    delegate_accounts_enabled: false,
+    business_connect_enabled: false,
+    exhibitor_portal_enabled: false,
+    payments_enabled: false,
+    test_mode: true,
+  },
+};
+
 export const publicInventory = createServerFn({ method: "GET" }).handler(async () => {
   if (!process.env["SUPABASE_URL"] || !process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
-    return {
-      capacity_reached: false,
-      activation: {
-        registration_enabled: false,
-        complimentary_enabled: false,
-        delegate_accounts_enabled: false,
-        business_connect_enabled: false,
-        exhibitor_portal_enabled: false,
-        payments_enabled: false,
-        test_mode: true,
-      },
-    };
+    return DEFAULT_PUBLIC_INVENTORY;
   }
-  // Inventory is not readable by visitors directly; return only public capacity status flags.
-  const { getAdminDb } = await import("./server-guards.server");
-  const db = await getAdminDb();
-  const { data, error } = await db
-    .from("gmf_inventory")
-    .select("confirmed_count,participant_limit")
-    .eq("id", true)
-    .single();
-  if (error || !data) throw new Error("Availability is temporarily unavailable.");
-  const { data: activation, error: ae } = await db.rpc("gmf_public_commercial_status");
-  if (ae) throw new Error("Registration status is unavailable.");
-  return {
-    capacity_reached: data.confirmed_count >= data.participant_limit,
-    activation,
-  };
+  try {
+    // Inventory is not readable by visitors directly; return only public capacity status flags.
+    const { getAdminDb } = await import("./server-guards.server");
+    const db = await getAdminDb();
+    const { data, error } = await db
+      .from("gmf_inventory")
+      .select("confirmed_count,participant_limit")
+      .eq("id", true)
+      .maybeSingle();
+    if (error || !data) {
+      console.warn(
+        "[publicInventory] Falling back to disabled defaults (gmf_inventory unavailable):",
+        error?.message ?? "no row",
+      );
+      return DEFAULT_PUBLIC_INVENTORY;
+    }
+    const { data: activation, error: ae } = await db.rpc("gmf_public_commercial_status");
+    if (ae || !activation) {
+      console.warn(
+        "[publicInventory] Falling back to disabled defaults (gmf_public_commercial_status unavailable):",
+        ae?.message ?? "no row",
+      );
+      return DEFAULT_PUBLIC_INVENTORY;
+    }
+    return {
+      capacity_reached: data.confirmed_count >= data.participant_limit,
+      activation,
+    };
+  } catch (err) {
+    console.warn("[publicInventory] Falling back to disabled defaults:", err);
+    return DEFAULT_PUBLIC_INVENTORY;
+  }
 });
 
 export const myRegistration = createServerFn({ method: "POST" })
