@@ -1,0 +1,14 @@
+CREATE TYPE public.app_role AS ENUM ('admin','moderator','user');
+CREATE TABLE public.user_roles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, role public.app_role NOT NULL, UNIQUE(user_id,role));
+GRANT SELECT ON public.user_roles TO authenticated; GRANT ALL ON public.user_roles TO service_role;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.has_role(_user_id uuid, _role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role=_role) $$;
+REVOKE ALL ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC; GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated, service_role;
+CREATE POLICY read_own_role ON public.user_roles FOR SELECT TO authenticated USING(user_id=auth.uid());
+CREATE TABLE public.interest_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), reference text NOT NULL UNIQUE DEFAULT ('GMF-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,10))), name text NOT NULL CHECK(length(name) BETWEEN 2 AND 100), email text NOT NULL CHECK(length(email) BETWEEN 5 AND 254), organization text NOT NULL CHECK(length(organization) BETWEEN 2 AND 160), kind text NOT NULL CHECK(kind IN ('delegate','exhibitor','sponsor','speaker','company','investment','b2b','workshop','media','contact')), message text NOT NULL DEFAULT '' CHECK(length(message)<=3000), consent boolean NOT NULL CHECK(consent), status text NOT NULL DEFAULT 'new' CHECK(status IN ('new','reviewing','contacted','closed')), created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, UPDATE ON public.interest_requests TO authenticated; GRANT ALL ON public.interest_requests TO service_role;
+ALTER TABLE public.interest_requests ENABLE ROW LEVEL SECURITY;
+CREATE POLICY admin_read_interest ON public.interest_requests FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin'));
+CREATE POLICY admin_update_interest ON public.interest_requests FOR UPDATE TO authenticated USING(public.has_role(auth.uid(),'admin')) WITH CHECK(public.has_role(auth.uid(),'admin'));
+CREATE INDEX interest_email_created ON public.interest_requests(email,created_at);
+CREATE INDEX interest_created ON public.interest_requests(created_at DESC);

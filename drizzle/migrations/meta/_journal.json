@@ -1,0 +1,76 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796069607778,
+      "tag": "0000_gmf_india_interest",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796070187698,
+      "tag": "0001_approved_gmf_admin_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796070329310,
+      "tag": "0002_restrict_role_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796074401086,
+      "tag": "0003_business_connect",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796104801165,
+      "tag": "0004_gmf_registration_sponsorship_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796105073545,
+      "tag": "0005_gmf_disabled_activation_controls",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796105438317,
+      "tag": "0006_gmf_commercial_guard_regressions",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796105593183,
+      "tag": "0007_gmf_test_only_fulfilment_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796107399632,
+      "tag": "0008_restrict_inventory_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796108160739,
+      "tag": "0009_gmf_exhibitor_passes_vip",
+      "breakpoints": true
+    }
+  ]
+}
